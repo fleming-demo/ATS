@@ -6,6 +6,7 @@
   # Use https://search.nixos.org/packages to find packages
   packages = [
     pkgs.nodejs_20
+    pkgs.mongodb
   ];
   # Sets environment variables in the workspace
   env = {};
@@ -20,8 +21,9 @@
         npm-install = "npm ci --no-audit --prefer-offline --no-progress --timing";
       };
       # Runs when a workspace is (re)started
-      onStart= {
-        run-server = "npm run dev";
+      onStart = {
+        # Create a db folder, start MongoDB in the background, then start the dev server
+        start-services = "mkdir -p ./.db && mongod --dbpath ./.db --fork --logpath /tmp/mongodb.log && npm run dev --prefix backend";
       };
     };
   };
